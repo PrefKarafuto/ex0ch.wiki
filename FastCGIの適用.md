@@ -10,7 +10,7 @@ https://httpd.apache.org/download.cgi#mod_fcgid
 ## スクリプト側の設定
 FCGIモジュール
 https://metacpan.org/pod/FCGI
-をインストールした上でbbs.cgiを以下のように改修
+をインストールした上でbbs.cgiの該当個所を以下のように改修
 ```
 # 前略
 use FCGI;
