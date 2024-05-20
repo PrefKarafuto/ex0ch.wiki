@@ -4,23 +4,18 @@
 公式レポジトリ  
 https://httpd.apache.org/download.cgi#mod_fcgid  
 からFastCGIモジュールをダウンロードし、サーバーの公式ドキュメントに沿って各種設定を行ってください。  
+   
   
-※.cgiの拡張子を変更せずにFastCGIとして動作するように設定してください。
+設定例  
+```
+<Files "bbs.cgi">
+AddHandler fcgid-script .cgi
+</Files>
+```
+※.cgiの拡張子を変更せずにFastCGIとして動作するように設定してください。 
 
-## スクリプト側の設定
-FCGIモジュール
+要FCGIモジュール
 https://metacpan.org/pod/FCGI
-をインストールした上でbbs.cgiの該当個所を以下のように改修
-```
-# 前略
-use FCGI;
-my $request = FCGI::Request();
-while($request->Accept() >= 0){
-    # CGIの実行
-    BBSCGI();
-}
-# 以下略
-```
 
 ## 注意
 必ず動作試験を行い、動作に問題がないことを確認した上で本番環境で有効化してください。
