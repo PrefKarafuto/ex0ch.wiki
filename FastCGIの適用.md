@@ -1,7 +1,7 @@
 大量の書き込みが予想される掲示板では、FastCGIの導入を検討してください。  
   
 ## サーバー側の設定（Apache）
-公式レポジトリ  
+必要に応じて、公式レポジトリ  
 https://httpd.apache.org/download.cgi#mod_fcgid  
 からFastCGIモジュールをダウンロードし、サーバーの公式ドキュメントに沿って各種設定を行ってください。  
    
