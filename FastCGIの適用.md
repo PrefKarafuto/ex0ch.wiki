@@ -14,8 +14,11 @@ AddHandler fcgid-script .cgi
 ```
 ※.cgiの拡張子を変更せずにFastCGIとして動作するように設定してください。 
 
-要FCGIモジュール
+## Perl側の設定
+FCGIモジュールが必要です。無い場合はCPANからインストールしてください。  
 https://metacpan.org/pod/FCGI
-
+  
+以上の設定が正しく行われていれば、bbs.cgiがFastCGIとして動作します。  
+ただし、admin.cgiの設定で外部への問い合わせを行う機能（Captcha,DNSBL,ProxyChecker等）が有効になっている場合、実行速度はAPIとのレスポンスに依存します。  
 ## 注意
 必ず動作試験を行い、動作に問題がないことを確認した上で本番環境で有効化してください。
