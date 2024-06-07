@@ -14,9 +14,14 @@ EXぜろちゃんねるでは、Captchaを使ってBotからの書き込みを�
 ### B.パスワードの設定
 1 対象の掲示板に通常ブラウザでアクセスし、任意のスレッドに書き込みしてください。  
 2 メール欄に!load:[任意のパスワード(10文字以上-30文字まで)]を入力し、スレッドに書き込みしてください。   
-3 専用ブラウザから、メール欄に!save:[先ほど設定したパスワード]を入力し、スレッドに書き込みしてください。   
+3 専用ブラウザから、メール欄に!save:[先ほど設定したパスワード]を入力し、スレッドに書き込みしてください。 
 
-## Captchaを有効化してるのに認証しなくても書込み・ログインできる！
+## EX0chで使用できるCaptcha
++ [hCaptcha](https://www.hcaptcha.com/)
++ [reCAPTCHA v2](https://www.google.com/recaptcha/about/)
++ [Turnstile](https://www.cloudflare.com/ja-jp/products/turnstile/) 
+
+### Captchaを有効化してるのに認証しなくても書込み・ログインできる！
 + LWP::Protocol::https  
 + Net::SSLeay  
 は入っていますか？  
