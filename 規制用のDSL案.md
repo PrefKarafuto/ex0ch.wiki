@@ -48,7 +48,7 @@ EXぜろちゃんねる用 規制ルールDSL
 | `ip`             | 投稿元 IP アドレス                                   |
 | `ua`             | User-Agent                                    |
 | `session_id`     | セッションID                                       |
-| `user_info.<キー>` | 追加情報ハッシュ（例：`user_info.age`, `user_info.role`） |
+| `user_info.<キー>` | 追加情報ハッシュ（例：`user_info.is_ban`, `user_info.ninLv`） |
 
 ---
 
