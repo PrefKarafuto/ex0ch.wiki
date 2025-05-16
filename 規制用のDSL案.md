@@ -214,41 +214,66 @@ my $grammar = qr{
     <[comment]>*
   <rule_file>
 
-  <comment:  
-    (?: \# [^\n]* )
-  | (?: '//' [^\n]* )
-  | (?: '/\*' (?: .*? ) '\*/' )
-  >
+  <comment:
+     (?:\# [^\n]*)
+   | (?:\/\/ [^\n]*)
+   | (?:\/\* .*? \*\/)
+  >xs
 
   <rule_line>
     <name> ':' <ws>
     <list_type>? <ws>
-    <cond: <expr> ( <[logic_op]> <expr> )* > <ws>
-    '=>' <ws>
-    <action: BLOCK|ALLOW_IP|DELETE_WORD|REPLACE_WORD|SCORE_ADD|SCORE_SUB|SCORE_CLEAR|SCORE_GT|SET > <ws>
-    (<params: WITH\s+<param_list> >)? <ws>
-    ( ';' <ws> 'ERROR' <ws> <error_code:\d+> )? <ws>
-    (<meta: ';' <ws> (EXPIRE\s+(?:AT|AFTER)\s+\S+|NOTIFY_ADMIN\s+WITH\s+code=\d+|LOG_IF\s+(?:true|false)) >)* <ws>
-    ( <comment> )?
-  <rule_line>
+    <cond:
+      <expr> ( <[logic_op]> <expr> )*
+    > <ws>
 
-  <name:        /[A-Za-z_]\w*/ >
-  <list_type:   /BLACKLIST|WHITELIST/> >
-  <expr:        <field> <ws> <op> <ws> <value> >
-  <field:       message|mail|name|title|ip|ua|session_id|user_info\.[A-Za-z0-9_]+>
-  <op:          HAS|NOT_HAS|MATCH|EQ|NEQ|IN|NOT_IN|LT|GT|LE|GE|COUNT_WITHIN|UNIQUE_WITHIN|SCORE_ADD|SCORE_SUB|SCORE_CLEAR|SCORE_GT|API_CHECK|SET >
+    '=>' <ws>
+
+    <action:
+      BLOCK
+    | ALLOW_IP
+    | DELETE_WORD
+    | REPLACE_WORD
+    | SCORE_ADD
+    | SCORE_SUB
+    | SCORE_CLEAR
+    | SCORE_GT
+    | SET
+    > <ws>
+
+    (<params: WITH \s+ <param_list> >)? <ws>
+    ( ';' <ws> ERROR <ws> <error_code:\d+> )? <ws>
+    (<meta:
+       ';' <ws> (
+         EXPIRE \s+ (?:AT|AFTER) \s+ \S+
+       | NOTIFY_ADMIN \s+ WITH \s+ code=\d+
+       | LOG_IF \s+ (?:true|false)
+       )
+    >)* <ws>
+    ( <comment> )?
+  <rule_line>xsm
+
+  <name:       /[A-Za-z_]\w*/ >
+  <list_type:  /BLACKLIST|WHITELIST/ >
+  <expr:       <field> <ws> <op> <ws> <value> >
+  <field:      message|mail|name|title|ip|ua|session_id|user_info\.[A-Za-z0-9_]+ >
+  <op:         HAS|NOT_HAS|MATCH|EQ|NEQ|IN|NOT_IN|LT|GT|LE|GE
+              |COUNT_WITHIN|UNIQUE_WITHIN|SCORE_ADD|SCORE_SUB|SCORE_CLEAR|SCORE_GT
+              |API_CHECK|SET >
   <value:
-      /" (?: [^"\\] | \\.)* "/
-    | /\[ [^\]]* \]/
-    | /\/ (?: [^\/\\] | \\\\ )* \/ [ismx]*/
-    | /\d+/
-    | /\S+/
+       /" (?: [^"\\] | \\ . )* "/
+     | /\[ (?: [^\]\[] | \\ . )* \]/s   # 配列リテラル内も改行OK
+     | /\/ (?: [^\/\\] | \\ . )* \/ [ismx]*/
+     | /\d+/
+     | /\S+/
   >
-  <logic_op:    AND|OR >
-  <param_list:  <param> ( <ws> ',' <ws> <param> )* >
-  <param:       /[A-Za-z_]\w*/ '=' ( /" (?:[^"\\]|\\.)* "/ | /\d+/ ) >
-  <error_code:  /\d+/>  
-  <ws:          \s*> 
+  <logic_op:  AND|OR >
+  <param_list:
+    <param> ( <ws> ',' <ws> <param> )*
+  >
+  <param:     /[A-Za-z_]\w*/ '=' (/" (?:[^"\\]|\\.)* "/ | /\d+/) >
+  <error_code:/\d+/ >
+  <ws:        \s* >
 }xs;
 ```
 
