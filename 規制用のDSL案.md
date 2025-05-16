@@ -1,4 +1,4 @@
-# EXDSL
+# EXDSL(仮称)
 
 EXぜろちゃんねる用 規制ルールDSL
 
