@@ -53,7 +53,8 @@ EXぜろちゃんねる用 規制ルールDSL
 | `ip`             | 投稿元 IP アドレス                                   |
 | `ua`             | User-Agent                                    |
 | `session_id`     | セッションID                                       |
-| `user_info.<キー>` | 追加情報ハッシュ（例：`user_info.ninLv`, `user_info.is_ban`） |
+| `user_info.<キー>` | 忍法帖情報ハッシュ（例：`user_info.ninLv`, `user_info.is_ban`） |
+| `unique.<キー>` | 追加情報ハッシュ（例：`unique.data_1`, `unique.data_2`） |
 
 ---
 
@@ -256,7 +257,7 @@ my $grammar = qr{
   <name:       /[A-Za-z_]\w*/ >
   <list_type:  /BLACKLIST|WHITELIST/ >
   <expr:       <field> <ws> <op> <ws> <value> >
-  <field:      message|mail|name|title|ip|ua|session_id|user_info\.[A-Za-z0-9_]+ >
+  <field:      message|mail|name|title|ip|ua|session_id|user_info\.[A-Za-z0-9_]+|unique\.[A-Za-z0-9_]+ >
   <op:         HAS|NOT_HAS|MATCH|EQ|NEQ|IN|NOT_IN|LT|GT|LE|GE
               |COUNT_WITHIN|UNIQUE_WITHIN|SCORE_ADD|SCORE_SUB|SCORE_CLEAR|SCORE_GT
               |API_CHECK|SET >
