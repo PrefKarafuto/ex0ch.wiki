@@ -59,6 +59,7 @@
 | `name`                  | 投稿者名                                         |
 | `title`                 | スレッドタイトル                                 |
 | `ip`                    | 投稿元 IP アドレス                               |
+| `host`                  | 投稿元 HOST 名                               |
 | `ua`                    | User-Agent                                      |
 | `session_id`            | セッション ID                                   |
 | `user_info.<キー>`      | ユーザー情報（忍法帖）ハッシュ                   |
