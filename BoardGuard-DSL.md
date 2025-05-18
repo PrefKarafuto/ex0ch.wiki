@@ -1,4 +1,4 @@
-汎用投稿規制用DSL BoardGuard 説明書   
+電子掲示板投稿規制用DSL BoardGuard 説明書   
 
 ## 1. 概要
 
