@@ -1,6 +1,6 @@
 # BoardGuard DSL 仕様書
 
-汎用掲示板投稿規制DSL
+汎用投稿規制用DSL
 
 ## 1. 概要
 
