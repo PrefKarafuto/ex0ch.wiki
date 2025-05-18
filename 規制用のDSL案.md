@@ -94,7 +94,7 @@
 | ----------------- | ---------------------------------------------------------- |
 | `BLOCK`           | 書き込みを完全に禁止                                       |
 | `ALLOW_IP`        | IP 表示のうえ書き込みを許可                                |
-| `REPLACE`         | `message|mail|name|title` のいずれかを正規表現で置換         |
+| `REPLACE`         | `message\|mail\|name\|title` のいずれかを正規表現で置換         |
 | `SCORE_ADD`       | スコア加算（累積後、`SCORE_GT` 判定で使用）              |
 | `SCORE_SUB`       | スコア減算                                                 |
 | `SCORE_CLEAR`     | 累積スコアを 0 にリセット                                  |
