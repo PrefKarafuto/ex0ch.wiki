@@ -84,7 +84,7 @@
 | `UNIQUE_WITHIN(...)`      | 一定期間内の同一投稿検知       | `(1h)`                      |
 | `API_CHECK`               | Proxy 判定 API 呼び出し        | —                           |
 | `DNSBL_CHECK`             | DNSBL リスト照会               | —                           |
-| `SET`                     | `$ctx->{XXX}` 書き込み          | —                           |
+| `SET`                     | user_infoまたはattrに書き込み          | —                           |
 
 ---
 
