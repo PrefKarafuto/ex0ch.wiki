@@ -195,5 +195,3 @@ $engine->flush_context;
 * テスト推奨: DELETE / 時刻演算は検証環境で事前確認
 
 ---
-
-以上が BoardGuard DSL v1.4 の完全仕様書です。
