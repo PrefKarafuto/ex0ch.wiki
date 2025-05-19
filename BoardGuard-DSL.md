@@ -1,159 +1,201 @@
-電子掲示板投稿規制用DSL BoardGuard 説明書   
+<html><head></head><body><h1>BoardGuard DSL</h1>
+<hr>
+<h2>1. 概要</h2>
+<p>本DSL は、掲示板管理者が <strong>一行テキスト</strong> で複雑な投稿規制ルールを定義・運用できるよう設計された軽量言語です。</p>
+<ul>
+<li>
+<p>非エンジニアでも扱いやすい直感的な文法</p>
+</li>
+<li>
+<p>各ルールを「名前」「リスト種別」「条件式」「アクション」「エラーコード」「メタ情報」を一行で指定</p>
+</li>
+<li>
+<p>高度機能（スコアリング、レート制限、外部API連携、フィールド設定、再利用）対応</p>
+</li>
+<li>
+<p>行末コメント／ブロックコメントでメモを残せる</p>
+</li>
+</ul>
+<hr>
+<h2>2. 文法概要</h2>
+<pre><code>&lt;ルール名&gt;: [&lt;リスト種別&gt;] &lt;条件式&gt; =&gt; &lt;アクション&gt; [; ERROR &lt;エラーコード&gt;] [; &lt;メタ機能&gt;] [; SET &lt;user_info キー&gt;=&lt;値&gt;] [# コメント]
+</code></pre>
+<ul>
+<li>
+<p><strong>&lt;ルール名&gt;</strong>: 英字または <code inline="">_</code> 開始、英数字＋<code inline="">_</code> の識別子</p>
+</li>
+<li>
+<p><strong>&lt;リスト種別&gt;</strong>（省略可）: <code inline="">BLACKLIST</code> / <code inline="">WHITELIST</code>（省略時は <code inline="">BLACKLIST</code>）</p>
+</li>
+<li>
+<p><strong>&lt;条件式&gt;</strong>: フィールド＋演算子＋値 を <code inline="">AND</code>/<code inline="">OR</code> で組み合わせ、<code inline="">()</code> でグループ化</p>
+</li>
+<li>
+<p><strong>&lt;アクション&gt;</strong>: 後述のアクション一覧参照</p>
+</li>
+<li>
+<p><strong>; ERROR</strong>: 管理用エラーコード（数値）</p>
+</li>
+<li>
+<p><strong>; &lt;メタ機能&gt;</strong>: <code inline="">EXPIRE AT</code> / <code inline="">EXPIRE AFTER</code> / <code inline="">NOTIFY_ADMIN</code> / <code inline="">LOG_IF</code></p>
+</li>
+<li>
+<p><strong>; SET</strong>: <code inline="">user_info</code> ハッシュへの設定</p>
+</li>
+<li>
+<p><strong>#/</strong>* コメント: 行末 or 単独行 (<code inline="">#</code> または <code inline="">//</code>、<code inline="">/*...*/</code>)</p>
+</li>
+</ul>
+<hr>
+<h2>3. フィールド一覧</h2>
 
-## 1. 概要
+フィールド | 説明
+-- | --
+message | 投稿本文
+mail | 投稿者メールアドレス
+name | 投稿者名
+title | スレッドタイトル
+ip | 投稿元 IP アドレス
+ua | User-Agent
+session_id | セッションID
+user_info.<キー> | 管理者任意のハッシュ情報（例: user_info.is_ban）
+unique.<キー> | システム任意のハッシュ情報（例: unique.data_1）
 
-**BoardGuard DSL**は、それまでハードコードする必要があった**複雑な投稿規制ルール**を管理画面から **一行テキスト** で定義・運用できるよう設計されたドメイン特化言語です。  
-  
-主な特長：
 
-- 非エンジニア管理者でも覚えやすいシンプルな一行文法  
-- 「名前」「リスト種別」「条件式」「アクション」「エラーコード」「メタ情報」を一行で指定  
-- 書き込み禁止／IP 表示許可／文章置換／スコアリング／外部サービス連携など多彩な機能  
-- コメント記法（`#`/`//`/`/*…*/`）で自由にメモを残せる  
-- `user_info`／`attr`／`setting` の各ハッシュを条件・アクションで参照・設定可能  
+<hr>
+<h2>7. REPLACE 構文</h2>
+<pre><code>=&gt; REPLACE [&lt;フィールド&gt;] /&lt;正規表現&gt;/ TO "&lt;置換文字列&gt;"
+</code></pre>
+<ul>
+<li>
+<p><code inline="">&lt;フィールド&gt;</code> を省略すると、条件式の最初の <code inline="">&lt;field&gt;</code> を使う</p>
+</li>
+<li>
+<p><code inline="">TO ""</code> で削除と同等</p>
+</li>
+<li>
+<p>例:</p>
+<pre><code class="language-text">SpamFoo:
+  BLACKLIST message MATCH /spam/
+  =&gt; REPLACE /foo(\d+)/ TO "bar$1"
+</code></pre>
+<pre><code class="language-text">ChangeName:
+  BLACKLIST name MATCH /bot/
+  =&gt; REPLACE name /bot/ TO "robot"
+</code></pre>
+</li>
+</ul>
+<hr>
+<h2>8. メタ情報・エラーコード・SET</h2>
+<ul>
+<li>
+<p><code inline="">; ERROR &lt;数値&gt;</code>：管理用エラーコード</p>
+</li>
+<li>
+<p><code inline="">; EXPIRE AT "YYYY-MM-DDTHH:MM:SS"</code> / <code inline="">EXPIRE AFTER(&lt;秒|min|h|d&gt;)</code></p>
+</li>
+<li>
+<p><code inline="">; NOTIFY_ADMIN WITH code=&lt;数値&gt;</code></p>
+</li>
+<li>
+<p><code inline="">; LOG_IF true|false</code></p>
+</li>
+<li>
+<p><code inline="">; SET &lt;キー&gt;=&lt;値&gt;</code>（例: <code inline="">SET user_info.is_ban="1"</code>）</p>
+</li>
+</ul>
+<hr>
+<h2>9. 高度機能</h2>
+<h3>9.1 レートリミット</h3>
+<pre><code>session_id COUNT_WITHIN(5min) GT 10 =&gt; BLOCK ; ERROR 9001
+</code></pre>
+<h3>9.2 重複投稿検知</h3>
+<pre><code>message UNIQUE_WITHIN(1h) EQ false =&gt; BLOCK ; ERROR 9002
+</code></pre>
+<h3>9.3 外部API連携</h3>
+<pre><code>API_CHECK("https://…/check", message) EQ true =&gt; BLOCK ; ERROR 9301
+</code></pre>
+<hr>
+<h2>10. コメント機能</h2>
+<ul>
+<li>
+<p>行コメント: <code inline="">#</code> または <code inline="">//</code></p>
+</li>
+<li>
+<p>ブロックコメント: <code inline="">/* … */</code></p>
+</li>
+</ul>
+<hr>
+<h2>11. 文法例（Regexp::Grammars）</h2>
+<pre><code class="language-perl">my $grammar = qr{
+  &lt;rule_file&gt;
+    &lt;[comment]&gt;* &lt;[rule_line]&gt;* &lt;[comment]&gt;*
+  &lt;rule_file&gt;
 
----
+  &lt;comment&gt;
+    (?:\# [^\n]*)
+  | (?:\/\/ [^\n]*)
+  | (?:\/\* .*? \*\/)
+  &gt;xs
 
-## 2. 文法概要
+  &lt;rule_line&gt;
+    &lt;name&gt; ':' &lt;ws&gt;
+    &lt;list_type&gt;? &lt;ws&gt;
+    &lt;cond: &lt;expr&gt; ( &lt;ws&gt; &lt;logic_op&gt; &lt;ws&gt; &lt;expr&gt; )* &gt; &lt;ws&gt;
+    '=&gt;' &lt;ws&gt;
+    &lt;action: BLOCK|ALLOW_IP|REPLACE|SCORE_ADD|SCORE_SUB|SCORE_CLEAR|SCORE_GT|SET|USE&gt;
+    &lt;ws&gt;
+    (?:
+      &lt;replace_field: message|mail|name|title|ip|ua|session_id&gt; &lt;ws&gt;
+      &lt;replace_pat: /(?:[^\/\\]|\\.)+/(?:[ismx]*)&gt; &lt;ws&gt;
+      TO &lt;ws&gt; &lt;replace_to: /"(?:[^"\\]|\\.)*"/&gt;
+    )? &lt;ws&gt;
+    ( ';' &lt;ws&gt; ERROR &lt;ws&gt; &lt;error_code:\d+&gt; )? &lt;ws&gt;
+    (&lt;meta&gt;
+       ';' &lt;ws&gt; (?:EXPIRE\s+AT\s+".*?"|EXPIRE\s+AFTER\s*\(.*?\)|NOTIFY_ADMIN\s+WITH\s+code=\d+|LOG_IF\s+(?:true|false))
+    &gt;)* &lt;ws&gt;
+    ( &lt;comment&gt; )?
+  &lt;rule_line&gt;
 
-```
-
-<ルール名>: \[<リスト種別>] <条件式>
-=> <アクション>
-[<置換指定>]
-[; ERROR <エラーコード>]
-[; <メタ情報>...]
-[; SET <フィールド>.<キー>=<値>...]
-[# コメント]
-
-```
-
-- `<ルール名>`：英字/数字/アンダーバーのみ。後続で `USE <ルール名>` による再利用可  
-- `<リスト種別>`（省略可）  
-  - `BLACKLIST`（デフォルト）：マッチ時に規制対象  
-  - `WHITELIST`：マッチ時に即許可、未マッチは次ルールへフォールスルー  
-- `<条件式>`：`<フィールド> <演算子> <値>` を `AND`/`OR` で結合  
-- `<アクション>`：後述の標準アクション  
-- `<置換指定>`（REPLACE 時のみ）  
-```
-
-<置換フィールド> <正規表現リテラル> TO "<置換文字列>"
-
-````
-- `; ERROR <数値>`：管理用エラーコード  
-- `; <メタ情報>`：`EXPIRE AT`/`EXPIRE AFTER`/`NOTIFY_ADMIN`/`LOG_IF`  
-- `; SET <フィールド>.<キー>=<リテラル>`：`user_info`／`unique`／`attr` の書き込み  
-- `# コメント`／`// コメント`：行末／単独可  
-- `/* … */`：ブロックコメント（複数行）  
-
----
-
-## 3. フィールド一覧
-
-| フィールド              | 説明                                             |
-| ----------------------- | ------------------------------------------------ |
-| `message`               | 投稿本文                                         |
-| `mail`                  | 投稿者メールアドレス                             |
-| `name`                  | 投稿者名                                         |
-| `title`                 | スレッドタイトル                                 |
-| `ip`                    | 投稿元 IP アドレス                               |
-| `host`                  | 投稿元 HOST 名                               |
-| `ua`                    | User-Agent                                      |
-| `session_id`            | セッション ID                                   |
-| `user_info.<キー>`      | ユーザー情報（忍法帖）ハッシュ                   |
-| `attr.<キー>`           | スレッド属性ハッシュ |
-| `setting.<キー>`        | 掲示板設定ハッシュ（読み取り専用）                 |
-| `unique.<キー>`         | 独自拡張用ハッシュ                               |
-
----
-
-## 4. 演算子一覧
-
-| 演算子            | 意味                                    | 値の記法例                  |
-| ----------------- | --------------------------------------- | --------------------------- |
-| `HAS`             | 部分文字列を含む                        | `"spam"`                    |
-| `NOT_HAS`         | 部分文字列を含まない                    | `"bot"`                     |
-| `MATCH`           | 正規表現マッチ                          | `/curl\|wget/i`              |
-| `EQ` / `NEQ`      | 等しい / 等しくない                     | `"guest"`                   |
-| `IN` / `NOT_IN`   | 配列リテラル内に含まれる / 含まれない    | `["a","b","c"]`             |
-| `IN_CIDR`         | CIDR 範囲に含まれる                      | `"192.0.2.0/24"`            |
-| `LT` / `GT` / `LE` / `GE` | 大小比較                        | `100` / `"2025-01-01"`      |
-| `EXISTS` / `NOT_EXISTS`   | フィールドの存在チェック        | —                           |
-| `EMPTY` / `NOT_EMPTY`     | 空文字列チェック                | —                           |
-| `COUNT_WITHIN(...)`       | 一定期間内の投稿数カウント     | `(5min)`                    |
-| `UNIQUE_WITHIN(...)`      | 一定期間内の同一投稿検知       | `(1h)`                      |
-| `API_CHECK`               | Proxy 判定 API 呼び出し        | —                           |
-| `DNSBL_CHECK`             | DNSBL リスト照会               | —                           |
-| `SET`                     | user_infoまたはattrに書き込み          | —                           |
-
----
-
-## 5. アクション一覧
-
-| アクション        | 説明                                                       |
-| ----------------- | ---------------------------------------------------------- |
-| `BLOCK`           | 書き込みを完全に禁止                                       |
-| `ALLOW_IP`        | IP 表示のうえ書き込みを許可                                |
-| `REPLACE`         | `message\|mail\|name\|title` のいずれかを正規表現で置換         |
-| `SCORE_ADD`       | スコア加算（累積後、`SCORE_GT` 判定で使用）              |
-| `SCORE_SUB`       | スコア減算                                                 |
-| `SCORE_CLEAR`     | 累積スコアを 0 にリセット                                  |
-| `SCORE_GT`        | 累積スコアが指定値超過で `BLOCK` 相当                      |
-| `SET`             | `user_info`／`unique`／`attr` ハッシュにキー／値を書き込み |
-| `USE <ルール名>`  | 既存ルールを再利用（再帰呼び出し、深度制限あり）          |
-
----
-
-## 6. メタ情報
-
-- `; EXPIRE AT "<YYYY-MM-DD>T<HH:MM:SS>"`  
-- `; EXPIRE AFTER(<数値><sec|min|h|d>)`  
-- `; NOTIFY_ADMIN WITH code=<数値>`  
-- `; LOG_IF true|false`  
-
-複数指定可。  
-
----
-
-## 7. コメント記法
-
-1. **行コメント**：`# …` または `// …`  
-2. **ブロックコメント**：`/* … */`  
-
-```text
-# スパム検知ルール
-SpamCheck: BLACKLIST message HAS "spam"
-=> BLOCK ; ERROR 1001  // シンプル検知
-````
-
----
-
-## 8. 文法例
-
-```perl
-use Regexp::Grammars;
-
-# …DSL_GRAMMAR 定義…
-
-# ルールファイル読み込み
-my $engine = DSL_ENGINE->new;
-$engine->Load($Sys);
-
-# 投稿コンテキスト作成
-$engine->build_context($Sys, $Set, $Form, $Thread, $Ninja, $Unique);
-
-# ルール適用
-my $result = $engine->Check;
-
-# 置換や attr/user_info の反映
-$engine->flush_context;
-```
-
----
-
-## 9. 運用上の注意
-
-* **優先度管理**：ルール登録順で判定
-* **深度制限**：`USE` の再帰呼び出しは `MAX_DEPTH=5` で自動停止
-* **パフォーマンス**：AST をキャッシュし、高速評価
-* **拡張性**：新演算子や外部連携は `eval_expr` に追加可能
+  &lt;name: /[A-Za-z_]\w*/&gt;
+  &lt;list_type: /BLACKLIST|WHITELIST/&gt;
+  &lt;expr: &lt;field&gt; &lt;ws&gt; &lt;op&gt; &lt;ws&gt; &lt;value&gt;&gt;
+  &lt;field: message|mail|name|title|ip|ua|session_id|user_info\.[A-Za-z0-9_]+|unique\.[A-Za-z0-9_]+&gt;
+  &lt;op: HAS|NOT_HAS|MATCH|EQ|NEQ|IN|NOT_IN|LT|GT|LE|GE|EXISTS|NOT_EXISTS|EMPTY|NOT_EMPTY|COUNT_WITHIN|UNIQUE_WITHIN|API_CHECK|SET&gt;
+  &lt;value: /"(?:[^"\\]|\\.)*"/ | /\/(?:[^\/\\]|\\.)+\/[ismx]*/ | /\d+/ | /\S+/&gt;
+  &lt;logic_op: AND|OR&gt;
+  &lt;ws: \s*&gt;
+}xs;
+</code></pre>
+<hr>
+<h2>12. 実装／評価ポイント</h2>
+<ol>
+<li>
+<p><strong>ASTキャッシュ</strong>：起動時または更新時に一括パース</p>
+</li>
+<li>
+<p><strong>優先順序</strong>：登録順または管理画面で設定</p>
+</li>
+<li>
+<p><strong>アクション実行</strong>：<code inline="">Check</code> 関数で評価・置換・スコア管理・制御フロー</p>
+</li>
+<li>
+<p><strong>テスト機能</strong>：管理画面で擬似投稿 ⇒ 即時結果表示</p>
+</li>
+</ol>
+<hr>
+<h2>13. 運用上の注意</h2>
+<ul>
+<li>
+<p>文法エラー時は登録拒否・画面フィードバック</p>
+</li>
+<li>
+<p>重複ルール名の検出・禁止</p>
+</li>
+<li>
+<p>千ルール規模でも高速評価可能</p>
+</li>
+<li>
+<p><code inline="">LOG_IF</code>／<code inline="">NOTIFY_ADMIN</code> で重要事象を見逃さない</p>
+</li>
+</ul></body></html>
