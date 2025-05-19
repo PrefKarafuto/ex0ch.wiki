@@ -161,28 +161,134 @@ TestRule: WHITELIST ua MATCH /Mobile/i => ALLOW_IP ; LOG_IF true
 
 ---
 
-## 11. 文法例
+## 11. 記述例
 
-```perl
-use DSL_ENGINE;
 
-my $engine = DSL_ENGINE->new;
-$engine->Load($Sys);
-$engine->build_context($Sys,$Set,$Form,$Thread,$Ninja,$Unique);
+---
 
-# 算術 & 時刻フォーマット
-$engine->Add(q{
-  TimeCheck: time LT (60*60) => BLOCK
-});
+### 例1: キーワード「spam」を含む投稿を即時ブロック
 
-# DELETE 例
-$engine->Add(q{
-  SpamPurger: message HAS 'spam' => DELETE scope=THREAD period=7d limit=50
-});
-
-my $res = $engine->Check;
-$engine->flush_context;
+```dsl
+# 単純なスパム検知ルール
+SpamCheck:
+  BLACKLIST message HAS "spam"
+  => BLOCK      ; ERROR 1001 ; LOG_IF true
 ```
+
+* `message` に `"spam"` を含むとブロック
+* 管理用エラーコード `1001` を返し、ログを出力
+
+---
+
+### 例2: 管理者 IP は常に許可（ホワイトリスト）
+
+```dsl
+# 特定 IP はホワイトリスト
+AdminAllow:
+  WHITELIST ip EQ "203.0.113.5"
+  => ALLOW_IP
+```
+
+* `ip` が `"203.0.113.5"` の投稿は IP 表示付きで必ず許可
+
+---
+
+### 例3: NGワードを置換して投稿を受け入れ
+
+```dsl
+# NGワードを「**CENSORED**」に置換
+CensorBadWords:
+  BLACKLIST message MATCH /fuck|shit/i
+  => REPLACE message /fuck|shit/i TO "**CENSORED**"
+```
+
+* 正規表現で `fuck` または `shit` を検出し、投稿本文中を一括置換
+
+---
+
+### 例4: 5分間で10回以上の投稿をブロック
+
+```dsl
+# 短時間での連投を制限
+RateLimit:
+  BLACKLIST COUNT_WITHIN(5min) GT 10
+  => BLOCK ; ERROR 429
+```
+
+* 直近 5 分間で投稿数が 10 件を超えたユーザーをブロック（HTTP 429 相当）
+
+---
+
+### 例5: “http” を含むたびにスコア加算、累積 20 点超でブロック
+
+```dsl
+# リンクスパム防止
+LinkSpam:
+  BLACKLIST message HAS "http"
+  => SCORE_ADD 5
+     ; SCORE_GT 20 ; ERROR 1002
+```
+
+1. `message` に `"http"` を含むたびにスコア＋5
+2. 累積スコアが 20 超でブロック
+
+---
+
+### 例6: user\_info.clicks をインクリメント
+
+```dsl
+# クリック回数をカウント
+CountClicks:
+  BLACKLIST message HAS "click"
+  => SET user_info.clicks = user_info.clicks + 1
+```
+
+* `SET` の右辺に四則演算が使えるため、既存値に対して `+1`
+
+---
+
+### 例7: スレッド内の 7 日より古い投稿を最大 100 件削除
+
+```dsl
+# 古い投稿を定期クリーンアップ
+CleanupOld:
+  BLACKLIST session_id EXISTS
+  => DELETE scope=THREAD period=7d limit=100
+```
+
+* `period=7d`（7 日より古い）、`scope=THREAD`、最大 100 件
+
+---
+
+### 例8: 掲示板全体の直近 1 時間以内の最新 10 件を削除
+
+```dsl
+# 最近の投稿をまとめて削除
+PruneRecent:
+  BLACKLIST session_id EXISTS
+  => DELETE scope=BOARD newer_than=1h limit=10
+```
+
+* `newer_than=1h`（1 時間以内）、`scope=BOARD`、最新順に 10 件
+
+---
+
+### 例9: 投稿末尾にタイムスタンプを自動挿入
+
+```dsl
+# 投稿内容の末尾に現在時刻を追加
+StampMessage:
+  BLACKLIST message NOT_HAS "[TIMESTAMP]"
+  => SET message = CONCAT(
+       message,
+       " [",
+       FORMAT_TIME(time, "%Y-%m-%d %H:%M:%S"),
+       "]"
+     )
+```
+
+* `time` 組み込み変数を `FORMAT_TIME` でフォーマットして挿入
+* 既に `"[TIMESTAMP]"` がない場合のみ適用
 
 ---
 
