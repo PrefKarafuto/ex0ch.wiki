@@ -232,7 +232,7 @@ sub HelperIsAdmin {
 
 # ルール1: 禁止ワードチェック
 RuleSpamDetect sub {
-    my ($ctx) = @_;
+    my ($ctx, $out) = @_;
     # 「spam123」, 「badword」, 「暴言」のいずれかが含まれていれば拒否
     my @blacklist = qw(spam123 badword 暴言);
     foreach my $w (@blacklist) {
@@ -247,7 +247,7 @@ RuleSpamDetect sub {
 
 # ルール2: タイトル文字数チェック（スレ立て時のみ）
 RuleTitleLength sub {
-    my ($ctx) = @_;
+    my ($ctx, $out) = @_;
     if (defined $ctx->{subject} && length($ctx->{subject}) > 50) {
         $out->{error_code}    = $ZP::E_FORM_LONGSUBJECT;
         $out->{error_message} = "タイトルは50文字以内で入力してください。";
@@ -258,7 +258,7 @@ RuleTitleLength sub {
 
 # ルール3: 管理者専用コマンドチェック
 RuleAdminOnly sub {
-    my ($ctx) = @_;
+    my ($ctx, $out) = @_;
     unless ( HelperIsAdmin($ctx) ) {
         $out->{error_code}    = $ZP::E_FORM_LONGNAME;
         $out->{error_message} = "管理者専用コマンドです。";
@@ -273,12 +273,6 @@ RuleAdminOnly sub {
 # 変数 $counter を共通で使いたい場合など
 my $counter = 0;
 ```
-
-- **流れ**：  
-  1. `HelperIsAdmin` というヘルパー関数をトップレベルで定義  
-  2. `RuleSpamDetect` → `RuleTitleLength` → `RuleAdminOnly` の順に評価  
-  3. どれかが `_DENY_` を返すとそこで即座に終了し、アプリ側には `0` が返る。  
-  4. すべて `_ACCEPT_` なら `1` が返る。
 
 ---
 
