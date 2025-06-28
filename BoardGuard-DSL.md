@@ -130,7 +130,7 @@ Rule<RuleName> sub {
   | `mail`         | メール欄の書き換え結果                   |
   | `name`         | 名前欄の書き換え結果                    |
   | `title`      | スレタイの書き換え結果（スレ立て時のみ）         |
-  | `thread_updown`|スレッドフロートの制御(top/bottom/down/age/sage)|
+  | `thread_updown`|フロート制御（top/bottom/down/age/sage）|
   | `attr`         | スレッド属性ハッシュリファレンス               |
   | `user_info`    | ユーザ情報ハッシュリファレンス                 |
   | `unique`       | 独自拡張用ハッシュリファレンス                 |
