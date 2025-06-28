@@ -67,7 +67,7 @@ Rule<RuleName> sub {
     my ($ctx, $out) = @_;
 
     # ルールの処理内容を書く
-    # 最終的に _DENY_ か _ACCEPT_ を return する
+    # 最終的に _DENY_ か _ACCEPT_ を return する。省略された場合または _PASS_ で次のルールに移行。
 
     if ( 条件 ) {
         # 何らかの出力設定は %out に書き込む
@@ -101,6 +101,7 @@ Rule<RuleName> sub {
   | `title`    | スレ立て時のタイトル                               |
   | `time`       | 投稿時刻（タイムスタンプ）                          |
   | `thread_id`  | スレッド ID（スレ投稿時）                            |
+  | `thread_title`| スレッドタイトル（2レス目以降）                            |
   | `bbs`        | 掲示板ディレクトリ名                                 |
   | `fp`         | フィンガープリント                                 |
   | `ip`         | 投稿者 IP アドレス                                 |
@@ -129,6 +130,7 @@ Rule<RuleName> sub {
   | `mail`         | メール欄の書き換え結果                   |
   | `name`         | 名前欄の書き換え結果                    |
   | `title`      | スレタイの書き換え結果（スレ立て時のみ）         |
+  | `thread_updown`|スレッドフロートの制御(top/bottom/down/age/sage)|
   | `attr`         | スレッド属性ハッシュリファレンス               |
   | `user_info`    | ユーザ情報ハッシュリファレンス                 |
   | `unique`       | 独自拡張用ハッシュリファレンス                 |
